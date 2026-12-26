@@ -153,7 +153,8 @@ class MainActivity : Activity() {
         layout.addView(settingsButton, matchWidth())
         layout.addView(startButton, matchWidth())
         layout.addView(stopButton, matchWidth())
-        layout.addView(movePointerButton, matchWidth())\n        layout.addView(testTapButton, matchWidth())
+        layout.addView(movePointerButton, matchWidth())
+        layout.addView(testTapButton, matchWidth())
         setContentView(layout)
     }
 
