@@ -20,5 +20,5 @@ android {
 }
 dependencies {
     implementation(project(":bridge-core"))
-    implementation(project(":bridge-shizuku"))
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
 }

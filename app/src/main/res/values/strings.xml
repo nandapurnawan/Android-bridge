@@ -1,0 +1,4 @@
+<resources>
+    <string name="agent_accessibility_service_label">Agent HP Control</string>
+    <string name="agent_accessibility_service_description">Optional mouse-like controls for tap, swipe and Back. The service is inactive until you start a control session in the app. It does not read screen text or capture the screen.</string>
+</resources>

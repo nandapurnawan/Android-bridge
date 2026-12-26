@@ -1,50 +1,47 @@
-# Android Bridge V3
+# Android Bridge V3 — Native Agent
 
-A standalone, modular Android bridge foundation for apps and agents that need explicitly authorized access to Android capabilities.
+A modular Android-native foundation for an AI-assisted device agent with explicit user authorization.
 
-> **Status: experimental foundation.** This is not yet a finished Android app or a verified Shizuku integration. Build and device validation remain outstanding.
+> **Status: experimental.** Accessibility gesture primitives and a basic local session screen are present on the feature branch. MCP transport, remote agent connectivity, persistent audit storage, full consent wiring, APK build verification and real-device testing are not complete.
 
-## Goals
+## Product direction
 - Android 14+ baseline (API 34+).
-- Reusable core independent of Jovi Assistant.
-- Shizuku and Termux/rish as optional, separately permissioned providers.
-- MCP and HTTP as independent future transports.
-- Explicit user approval, deny-by-default policy, and audit events.
-- No artificial usage quota; Android and provider permissions still apply.
+- Kotlin and Android SDK native APIs.
+- No runtime dependency on Termux, Termux:API, Shizuku or rish.
+- Optional AccessibilityService for bounded mouse-like gestures.
+- Typed actions, explicit consent, audit events and post-action verification.
+- MCP and authenticated local transport are future adapters.
 
 ## Modules
-- `:bridge-core`: typed actions, policy, consent and audit contracts.
-- `:bridge-shizuku`: provider boundary (SDK binding is a later milestone).
-- `:app`: minimal demo host.
+- `:bridge-core`: typed actions, security policy, consent and audit contracts.
+- `:app`: Android host, optional accessibility provider and session controls.
+- `:bridge-shizuku`: retained historical provider abstraction; not included as an app runtime dependency.
 
-Termux/rish, MCP, HTTP, persistent audit storage and consent UI are planned, not yet implemented.
+## Agent Control
+The optional AccessibilityService provides a visible cursor overlay and bounded tap, swipe and Back primitives. The device owner must enable it manually in Android Accessibility settings and start a control session in the app. The service does not read screen text, enter text or capture the screen.
 
-## Security
+The current branch contains provider primitives and a local start/stop screen. It is not yet connected to an AI transport or BridgeCoordinator, and must not be treated as a complete remote-control system.
+
+## Security boundaries
 1. Typed actions only; arbitrary shell text is never a bridge action.
 2. Unknown actions are denied.
-3. Sensitive actions require explicit user confirmation.
-4. Provider availability is not authorization.
-5. Audit events must not contain secrets or private command payloads.
-6. Missing permission or provider failure must fail closed.
+3. UI control actions require action-specific user confirmation in the final integration.
+4. Accessibility permission is not blanket consent.
+5. No hidden screen capture, credential entry, payment automation or destructive actions.
+6. Missing permission, inactive session or provider failure must fail closed.
+7. Audit events must not contain secrets, screen contents or private payloads.
 
 ## Build
-Requirements: JDK 17, Android SDK Platform 35, Gradle 8.9.
+Requirements: JDK 17, Android SDK Platform 35 and Gradle 8.9 installed.
 ```bash
-gradle assembleDebug
-gradle test
+./gradlew assembleDebug
+./gradlew test
 ```
 
 ## Roadmap
-- [x] Standalone repository and module boundaries.
-- [x] Typed action policy, consent and audit contracts.
-- [x] Shizuku provider abstraction.
-- [ ] Official Shizuku SDK binding and permission lifecycle.
-- [ ] Termux/rish provider.
-- [ ] MCP and authenticated local HTTP transports.
-- [ ] Consent UI, persistent audit log, CI and device tests.
-- [ ] Security review and versioned release.
+See [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Android API 34+ is the target, not a guarantee of identical OEM behavior. No component silently elevates privileges or bypasses Android permission prompts.
+Android API 34+ is the target, not a guarantee of identical OEM behavior. Accessibility behavior must be tested on real devices before release.
 
 ## License
 Apache-2.0.
