@@ -1,6 +1,5 @@
 package dev.androidbridge.demo
 
-import android.content.Context
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
@@ -8,17 +7,14 @@ import dev.androidbridge.core.BridgeAction
 import dev.androidbridge.core.BridgeExecutor
 import dev.androidbridge.core.BridgeRequest
 import dev.androidbridge.core.BridgeResult
+import java.util.Locale
 
 /**
  * Executes the first read-only capabilities using public Android APIs.
  *
  * No shell, Termux, Shizuku, root, or broad storage permission is used.
  */
-class NativeAndroidExecutor(
-    context: Context
-) : BridgeExecutor {
-    private val appContext = context.applicationContext
-
+class NativeAndroidExecutor : BridgeExecutor {
     override suspend fun execute(request: BridgeRequest): BridgeResult {
         return when (request.action) {
             BridgeAction.READ_DEVICE_INFO -> readDeviceInfo()
@@ -62,6 +58,6 @@ class NativeAndroidExecutor(
 
     private fun formatBytes(bytes: Long): String {
         val gib = bytes.toDouble() / (1024.0 * 1024.0 * 1024.0)
-        return String.format(java.util.Locale.ROOT, "%.2f GiB", gib)
+        return String.format(Locale.ROOT, "%.2f GiB", gib)
     }
 }
