@@ -2,7 +2,7 @@
 
 **Jovi Agent + Android Bridge + Termux are one integrated Android agent system.** This repository is the single codebase for the assistant's Android capability layer.
 
-> **Status: experimental.** The Kotlin bridge foundation and a local read-only Termux capability CLI exist. The Android app is not yet a complete agent, and Shizuku SDK binding, Termux provider integration, consent UI, transports and device validation remain in progress.
+> **Status: experimental.** The Kotlin bridge foundation, Android read-only provider and local read-only Termux CLI exist. The Android app is not yet a complete agent; Shizuku SDK binding, consent UI, transports and device validation remain in progress.
 
 ## Architecture
 
@@ -16,6 +16,7 @@ See [the unified system design](docs/JOVI_AGENT_SYSTEM.md).
 ## Modules and tools
 
 - `:bridge-core`: typed actions, policy, consent and audit contracts.
+- `:bridge-android`: read-only device, battery and storage summaries using Android framework APIs.
 - `:bridge-shizuku`: Shizuku provider boundary; official SDK lifecycle is not wired yet.
 - `:app`: minimal Android demo host.
 - `:termux/jovi-agent.sh`: read-only allow-listed device, battery, storage and status commands.
@@ -33,7 +34,7 @@ bash termux/jovi-agent.sh storage
 bash termux/doctor.sh
 ```
 
-Battery status requires the Termux:API Android app and the `termux-api` package inside Termux. These scripts do not install packages or change device settings.
+Battery status in the CLI requires the Termux:API Android app and the `termux-api` package. The Android provider uses Android framework APIs directly. These scripts do not install packages or change device settings.
 
 ## Security principles
 
