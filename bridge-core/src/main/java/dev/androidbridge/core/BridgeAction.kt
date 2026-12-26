@@ -3,6 +3,7 @@ package dev.androidbridge.core
 /** Typed capabilities only. Never add an arbitrary-shell action. */
 enum class BridgeAction {
     READ_DEVICE_INFO,
+    READ_BATTERY_STATUS,
     LIST_INSTALLED_PACKAGES,
     READ_STORAGE_SUMMARY,
     OPEN_APP_SETTINGS
