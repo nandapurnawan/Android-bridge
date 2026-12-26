@@ -89,6 +89,32 @@ class AgentAccessibilityService : AccessibilityService() {
         )
     }
 
+    fun scroll(
+        x: Float,
+        y: Float,
+        distanceY: Int,
+        durationMs: Long = 350L,
+        onResult: ((Boolean) -> Unit)? = null
+    ): Boolean {
+        val maxDistance = resources.displayMetrics.heightPixels / 2
+        if (!sessionActive || !isInsideScreen(x, y) ||
+            distanceY == 0 || kotlin.math.abs(distanceY.toLong()) > maxDistance.toLong()
+        ) return false
+
+        val endY = (y + distanceY).coerceIn(0f, (resources.displayMetrics.heightPixels - 1).toFloat())
+        if (endY == y) return false
+        moveCursor(x, endY)
+        val path = Path().apply {
+            moveTo(x, y)
+            lineTo(x, endY)
+        }
+        return dispatchBoundedGesture(
+            path,
+            durationMs.coerceIn(MIN_GESTURE_MS, MAX_GESTURE_MS),
+            onResult
+        )
+    }
+
     fun back(): Boolean {
         if (!sessionActive) return false
         return performGlobalAction(GLOBAL_ACTION_BACK)
