@@ -120,12 +120,40 @@ class MainActivity : Activity() {
             }
         }
 
+        val movePointerButton = Button(this).apply {
+            text = "Pindahkan penunjuk ke tengah (minta izin)"
+            setOnClickListener {
+                if (AgentAccessibilityService.current?.isControlSessionActive != true) {
+                    status.text = "Mulai sesi kontrol terlebih dahulu."
+                    return@setOnClickListener
+                }
+                val metrics = resources.displayMetrics
+                val request = BridgeRequest(
+                    requestId = "pointer-${System.currentTimeMillis()}",
+                    action = BridgeAction.CONTROL_MOVE,
+                    requester = "Pengguna di aplikasi",
+                    payload = BridgePayload.Point(
+                        x = metrics.widthPixels / 2f,
+                        y = metrics.heightPixels / 2f
+                    )
+                )
+                activityScope.launch {
+                    status.text = "Meminta persetujuan untuk memindahkan penunjuk…"
+                    status.text = when (val result = coordinator.submit(request)) {
+                        is BridgeResult.Success -> result.summary
+                        is BridgeResult.Rejected -> "Ditolak: ${result.reason}"
+                        is BridgeResult.Failure -> result.safeMessage
+                    }
+                }
+            }
+        }
+
         layout.addView(title)
         layout.addView(status)
         layout.addView(settingsButton, matchWidth())
         layout.addView(startButton, matchWidth())
         layout.addView(stopButton, matchWidth())
-        layout.addView(testTapButton, matchWidth())
+        layout.addView(movePointerButton, matchWidth())\n        layout.addView(testTapButton, matchWidth())
         setContentView(layout)
     }
 
