@@ -34,7 +34,8 @@ class BridgeSecurityPolicy {
 
         return when (request.action) {
             BridgeAction.READ_DEVICE_INFO,
-            BridgeAction.READ_STORAGE_SUMMARY -> AuthorizationDecision.ALLOW_WITHOUT_PROMPT
+            BridgeAction.READ_STORAGE_SUMMARY,
+            BridgeAction.CONTROL_MOVE -> AuthorizationDecision.ALLOW_WITHOUT_PROMPT
             BridgeAction.LIST_INSTALLED_PACKAGES,
             BridgeAction.OPEN_APP_SETTINGS,
             BridgeAction.CONTROL_MOVE,
