@@ -1,29 +1,39 @@
-# Delivery roadmap
+# Jovi Agent — delivery roadmap
+
+Jovi Agent, Android Bridge and Termux are layers of one system.
 
 ## Milestone 1 — Foundation
-- [x] Module boundaries and Android API baseline.
+- [x] Android module boundaries and API baseline.
 - [x] Typed action model and deny-by-default authorization.
 - [x] Consent and audit interfaces.
 - [x] Demo host.
+- [x] Initial read-only Termux CLI for status, device info, battery and storage.
+- [x] Unified system architecture and security boundaries documented.
 
-## Milestone 2 — Shizuku
+## Milestone 2 — Termux provider
+- [ ] Verify Termux:API installation and command availability on the target phone.
+- [ ] Add typed Kotlin Termux provider; no arbitrary shell input.
+- [ ] Normalize and sanitize provider results.
+- [ ] Add provider unit tests and device diagnostics.
+
+## Milestone 3 — Shizuku
 - [ ] Verify official SDK coordinates.
 - [ ] Implement binder/service lifecycle and runtime permission request.
 - [ ] Add read-only diagnostics first.
 - [ ] Instrumentation tests on a real Android 14+ device.
 
-## Milestone 3 — Termux / rish
-- [ ] Detect installation and setup state.
-- [ ] Treat rish as a separately configured provider.
-- [ ] Allow-list typed operations; reject arbitrary remote shell input.
+## Milestone 4 — Agent interaction and control
+- [ ] Add consent UI and persistent audit records.
+- [ ] Add Accessibility service for narrowly scoped, user-approved UI actions.
+- [ ] Expose visible enable/disable state and stop control.
+- [ ] Never bypass lock screens, Android permission dialogs or app security controls.
 
-## Milestone 4 — Transports
-- [ ] MCP adapter.
-- [ ] Local HTTP adapter: loopback-only default, authentication, request IDs and replay protection.
+## Milestone 5 — Transports
+- [ ] Authenticated loopback-only HTTP adapter with request IDs and replay protection.
+- [ ] MCP adapter over the same typed capability interface.
 - [ ] Transport tests independent from provider tests.
 
-## Milestone 5 — Release
-- [ ] Persistent audit log with retention controls.
-- [ ] Consent UI and capability dashboard.
-- [ ] CI, static analysis, dependency review, APK build and device validation.
+## Milestone 6 — Release
+- [ ] CI, static analysis, dependency review and automated tests.
+- [ ] APK build and real-device validation.
 - [ ] Security review before signed release.
