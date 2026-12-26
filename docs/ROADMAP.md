@@ -27,9 +27,13 @@ Jovi Agent, Android Bridge and Termux are layers of one system.
 - [ ] Instrumentation tests on a real Android 14+ device.
 
 ## Milestone 4 — Agent interaction and control
-- [ ] Add real consent UI and persistent audit records.
-- [ ] Add Accessibility service for narrowly scoped, user-approved UI actions.
-- [ ] Expose visible enable/disable state and stop control.
+- [x] Add user-enabled Accessibility service declaration and bounded typed actions.
+- [x] Require confirmation in the core policy for every Accessibility action.
+- [x] Restrict text entry to enabled, editable, non-password fields (500 characters maximum).
+- [x] Reject ambiguous view targets; require exactly one matching resource ID.
+- [ ] Add a visible consent UI and active-window target picker.
+- [ ] Wire Accessibility executor into the app coordinator and audit UI actions.
+- [ ] Expose visible enable/disable state and a shortcut to Android settings.
 - [ ] Never bypass lock screens, Android permission dialogs or app security controls.
 
 ## Milestone 5 — Transports
