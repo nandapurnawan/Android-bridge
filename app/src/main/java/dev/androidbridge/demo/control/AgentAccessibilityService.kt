@@ -14,9 +14,7 @@ import kotlin.math.min
 
 /**
  * Opt-in, bounded UI gesture provider.
- *
- * This service is deliberately inactive until the app explicitly starts a session.
- * It does not inspect window text, enter text, or capture the screen.
+ * Inactive by default; no screen text inspection, text entry, or screen capture.
  */
 class AgentAccessibilityService : AccessibilityService() {
     @Volatile
@@ -29,24 +27,27 @@ class AgentAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        current = this
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
 
-    override fun onInterrupt() {
-        stopControlSession()
-    }
+    override fun onInterrupt() = stopControlSession()
 
     override fun onDestroy() {
         stopControlSession()
+        if (current === this) current = null
         super.onDestroy()
     }
 
-    /** Called only from an explicit in-app Start Control action. */
+    /** Called only after an explicit in-app Start Control action. */
     fun startControlSession(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || windowManager == null) return false
         sessionActive = true
-        showCursor()
+        if (!showCursor()) {
+            sessionActive = false
+            return false
+        }
         return true
     }
 
@@ -56,11 +57,11 @@ class AgentAccessibilityService : AccessibilityService() {
         removeCursor()
     }
 
-    fun tap(x: Float, y: Float): Boolean {
+    fun tap(x: Float, y: Float, onResult: ((Boolean) -> Unit)? = null): Boolean {
         if (!sessionActive || !isInsideScreen(x, y)) return false
         moveCursor(x, y)
         val path = Path().apply { moveTo(x, y) }
-        return dispatchBoundedGesture(path, 90L)
+        return dispatchBoundedGesture(path, 90L, onResult)
     }
 
     fun swipe(
@@ -68,7 +69,8 @@ class AgentAccessibilityService : AccessibilityService() {
         startY: Float,
         endX: Float,
         endY: Float,
-        durationMs: Long = 350L
+        durationMs: Long = 350L,
+        onResult: ((Boolean) -> Unit)? = null
     ): Boolean {
         if (!sessionActive ||
             !isInsideScreen(startX, startY) ||
@@ -80,7 +82,11 @@ class AgentAccessibilityService : AccessibilityService() {
             moveTo(startX, startY)
             lineTo(endX, endY)
         }
-        return dispatchBoundedGesture(path, durationMs.coerceIn(MIN_GESTURE_MS, MAX_GESTURE_MS))
+        return dispatchBoundedGesture(
+            path,
+            durationMs.coerceIn(MIN_GESTURE_MS, MAX_GESTURE_MS),
+            onResult
+        )
     }
 
     fun back(): Boolean {
@@ -88,12 +94,28 @@ class AgentAccessibilityService : AccessibilityService() {
         return performGlobalAction(GLOBAL_ACTION_BACK)
     }
 
-    private fun dispatchBoundedGesture(path: Path, durationMs: Long): Boolean {
+    private fun dispatchBoundedGesture(
+        path: Path,
+        durationMs: Long,
+        onResult: ((Boolean) -> Unit)?
+    ): Boolean {
         if (!sessionActive || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0L, durationMs))
             .build()
-        return dispatchGesture(gesture, null, null)
+        return dispatchGesture(
+            gesture,
+            object : GestureResultCallback() {
+                override fun onCompleted(gestureDescription: GestureDescription?) {
+                    onResult?.invoke(true)
+                }
+
+                override fun onCancelled(gestureDescription: GestureDescription?) {
+                    onResult?.invoke(false)
+                }
+            },
+            null
+        )
     }
 
     private fun isInsideScreen(x: Float, y: Float): Boolean {
@@ -103,9 +125,9 @@ class AgentAccessibilityService : AccessibilityService() {
             x < metrics.widthPixels && y < metrics.heightPixels
     }
 
-    private fun showCursor() {
-        if (cursorView != null) return
-        val size = (24f * resources.displayMetrics.density).toInt()
+    private fun showCursor(): Boolean {
+        if (cursorView != null) return true
+        val size = (24f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
         val dot = CursorDot(this)
         val params = WindowManager.LayoutParams(
             size,
@@ -120,13 +142,15 @@ class AgentAccessibilityService : AccessibilityService() {
             x = 0
             y = 0
         }
-        try {
+        return try {
             windowManager?.addView(dot, params)
             cursorView = dot
             cursorParams = params
+            cursorView != null
         } catch (_: RuntimeException) {
             cursorView = null
             cursorParams = null
+            false
         }
     }
 
@@ -140,7 +164,7 @@ class AgentAccessibilityService : AccessibilityService() {
         try {
             windowManager?.updateViewLayout(view, params)
         } catch (_: RuntimeException) {
-            removeCursor()
+            stopControlSession()
         }
     }
 
@@ -149,7 +173,7 @@ class AgentAccessibilityService : AccessibilityService() {
         try {
             windowManager?.removeView(view)
         } catch (_: RuntimeException) {
-            // The window may already have been removed by Android.
+            // Android may already have removed the overlay.
         } finally {
             cursorView = null
             cursorParams = null
@@ -169,8 +193,12 @@ class AgentAccessibilityService : AccessibilityService() {
         }
     }
 
-    private companion object {
-        const val MIN_GESTURE_MS = 100L
-        const val MAX_GESTURE_MS = 1_500L
+    companion object {
+        @Volatile
+        var current: AgentAccessibilityService? = null
+            private set
+
+        private const val MIN_GESTURE_MS = 100L
+        private const val MAX_GESTURE_MS = 1_500L
     }
 }
