@@ -9,12 +9,13 @@ Jovi Agent, Android Bridge and Termux are layers of one system.
 - [x] Demo host.
 - [x] Initial read-only Termux CLI for status, device info, battery and storage.
 - [x] Unified system architecture and security boundaries documented.
+- [x] Android-native read-only provider for device, battery and storage summaries.
 
-## Milestone 2 — Termux provider
-- [ ] Verify Termux:API installation and command availability on the target phone.
-- [ ] Add typed Kotlin Termux provider; no arbitrary shell input.
-- [ ] Normalize and sanitize provider results.
-- [ ] Add provider unit tests and device diagnostics.
+## Milestone 2 — Provider integration
+- [x] Add typed actions for battery, device and storage summaries.
+- [x] Register Android provider module in the app build.
+- [ ] Add provider unit/instrumentation tests and verify on the target phone.
+- [ ] Verify Termux:API commands on the target Termux installation.
 
 ## Milestone 3 — Shizuku
 - [ ] Verify official SDK coordinates.
