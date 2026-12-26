@@ -8,7 +8,8 @@ class BridgeSecurityPolicy {
         }
 
         val payloadValid = when (request.action) {
-            BridgeAction.CONTROL_MOVE,\n            BridgeAction.CONTROL_TAP -> (request.payload as? BridgePayload.Point)
+            BridgeAction.CONTROL_MOVE,
+            BridgeAction.CONTROL_TAP -> (request.payload as? BridgePayload.Point)
                 ?.let { it.x.isFinite() && it.y.isFinite() && it.x >= 0f && it.y >= 0f } == true
             BridgeAction.CONTROL_SWIPE -> (request.payload as? BridgePayload.Swipe)
                 ?.let {
