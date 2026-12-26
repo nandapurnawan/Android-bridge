@@ -9,8 +9,8 @@ android {
         applicationId = "dev.androidbridge.demo"
         minSdk = 34
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -20,5 +20,4 @@ android {
 }
 dependencies {
     implementation(project(":bridge-core"))
-    implementation(project(":bridge-shizuku"))
 }
