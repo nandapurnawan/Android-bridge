@@ -9,7 +9,6 @@ class BridgeSecurityPolicyTest {
     @Test
     fun uiControlActionsRequireExplicitConfirmation() {
         val requests = listOf(
-            BridgeRequest("move", BridgeAction.CONTROL_MOVE, "local-agent", BridgePayload.Point(10f, 20f)),
             BridgeRequest("tap", BridgeAction.CONTROL_TAP, "local-agent", BridgePayload.Point(10f, 20f)),
             BridgeRequest("swipe", BridgeAction.CONTROL_SWIPE, "local-agent", BridgePayload.Swipe(1f, 2f, 3f, 4f)),
             BridgeRequest("scroll", BridgeAction.CONTROL_SCROLL, "local-agent", BridgePayload.Scroll(10f, 20f, 100)),
@@ -49,6 +48,16 @@ class BridgeSecurityPolicyTest {
             AuthorizationDecision.DENY,
             policy.evaluate(
                 BridgeRequest("req-5", BridgeAction.CONTROL_SCROLL, "agent", BridgePayload.Scroll(5f, 5f, 9_000))
+            )
+        )
+    }
+
+    @Test
+    fun visiblePointerMovementDoesNotRequireConfirmation() {
+        assertEquals(
+            AuthorizationDecision.ALLOW_WITHOUT_PROMPT,
+            policy.evaluate(
+                BridgeRequest("move", BridgeAction.CONTROL_MOVE, "local-agent", BridgePayload.Point(10f, 20f))
             )
         )
     }
