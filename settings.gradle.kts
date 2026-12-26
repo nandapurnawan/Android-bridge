@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "AndroidBridgeV3"
-include(":app", ":bridge-core", ":bridge-shizuku")
+include(":app", ":bridge-core")
