@@ -5,7 +5,10 @@ enum class BridgeAction {
     READ_DEVICE_INFO,
     LIST_INSTALLED_PACKAGES,
     READ_STORAGE_SUMMARY,
-    OPEN_APP_SETTINGS
+    OPEN_APP_SETTINGS,
+    CONTROL_TAP,
+    CONTROL_SWIPE,
+    CONTROL_BACK
 }
 
 data class BridgeRequest(
