@@ -20,6 +20,9 @@ class AgentAccessibilityService : AccessibilityService() {
     @Volatile
     private var sessionActive = false
 
+    val isControlSessionActive: Boolean
+        get() = sessionActive
+
     private var windowManager: WindowManager? = null
     private var cursorView: View? = null
     private var cursorParams: WindowManager.LayoutParams? = null
