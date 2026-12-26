@@ -10,7 +10,10 @@ class BridgeSecurityPolicy {
             BridgeAction.READ_DEVICE_INFO,
             BridgeAction.READ_STORAGE_SUMMARY -> AuthorizationDecision.ALLOW_WITHOUT_PROMPT
             BridgeAction.LIST_INSTALLED_PACKAGES,
-            BridgeAction.OPEN_APP_SETTINGS -> AuthorizationDecision.REQUIRE_USER_CONFIRMATION
+            BridgeAction.OPEN_APP_SETTINGS,
+            BridgeAction.CONTROL_TAP,
+            BridgeAction.CONTROL_SWIPE,
+            BridgeAction.CONTROL_BACK -> AuthorizationDecision.REQUIRE_USER_CONFIRMATION
         }
     }
 }
