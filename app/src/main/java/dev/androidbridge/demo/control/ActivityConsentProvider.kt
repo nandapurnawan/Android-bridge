@@ -23,8 +23,11 @@ class ActivityConsentProvider(
                 }
 
                 val detail = when (val payload = request.payload) {
-                    is BridgePayload.Point ->
+                    is BridgePayload.Point -> if (request.action.name == "CONTROL_MOVE") {
+                        "Pindahkan penunjuk ke koordinat (${payload.x.toInt()}, ${payload.y.toInt()}); tidak ada sentuhan yang dijalankan."
+                    } else {
                         "Ketuk pada koordinat (${payload.x.toInt()}, ${payload.y.toInt()})."
+                    }
                     is BridgePayload.Swipe ->
                         "Geser dari (${payload.startX.toInt()}, ${payload.startY.toInt()}) " +
                             "ke (${payload.endX.toInt()}, ${payload.endY.toInt()}) selama ${payload.durationMs} ms."
