@@ -32,7 +32,7 @@ The current branch contains provider primitives and a local start/stop screen. I
 7. Audit events must not contain secrets, screen contents or private payloads.
 
 ## Build
-Requirements: JDK 17, Android SDK Platform 35 and the Gradle wrapper.
+Requirements: JDK 17, Android SDK Platform 35 and Gradle 8.9 installed.
 ```bash
 ./gradlew assembleDebug
 ./gradlew test
