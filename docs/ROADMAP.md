@@ -31,9 +31,9 @@ Jovi Agent, Android Bridge and Termux are layers of one system.
 - [x] Require confirmation in the core policy for every Accessibility action.
 - [x] Restrict text entry to enabled, editable, non-password fields (500 characters maximum).
 - [x] Reject ambiguous view targets; require exactly one matching resource ID.
-- [ ] Add a visible consent UI and active-window target picker.
+- [x] Add a one-time confirmation dialog for typed Accessibility actions.\n- [ ] Add an active-window target picker.
 - [ ] Wire Accessibility executor into the app coordinator and audit UI actions.
-- [ ] Expose visible enable/disable state and a shortcut to Android settings.
+- [x] Show Accessibility connection status and shortcut to Android settings.
 - [ ] Never bypass lock screens, Android permission dialogs or app security controls.
 
 ## Milestone 5 — Transports
