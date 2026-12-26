@@ -20,9 +20,11 @@ class BridgeCoordinatorTest {
         val coordinator = BridgeCoordinator(
             policy = BridgeSecurityPolicy(),
             consentProvider = ConsentProvider { false },
-            executor = BridgeExecutor {
-                executed = true
-                BridgeResult.Success("unexpected")
+            executor = object : BridgeExecutor {
+                override suspend fun execute(request: BridgeRequest): BridgeResult {
+                    executed = true
+                    return BridgeResult.Success("unexpected")
+                }
             },
             audit = BridgeAudit { }
         )
@@ -39,9 +41,11 @@ class BridgeCoordinatorTest {
         val coordinator = BridgeCoordinator(
             policy = BridgeSecurityPolicy(),
             consentProvider = ConsentProvider { true },
-            executor = BridgeExecutor {
-                executed = true
-                BridgeResult.Success("completed")
+            executor = object : BridgeExecutor {
+                override suspend fun execute(request: BridgeRequest): BridgeResult {
+                    executed = true
+                    return BridgeResult.Success("completed")
+                }
             },
             audit = BridgeAudit { }
         )
