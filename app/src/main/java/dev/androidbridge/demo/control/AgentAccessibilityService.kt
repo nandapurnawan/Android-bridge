@@ -183,6 +183,13 @@ class AgentAccessibilityService : AccessibilityService() {
         }
     }
 
+    /** Moves only the visible marker; it does not touch or activate anything on screen. */
+    fun movePointer(x: Float, y: Float): Boolean {
+        if (!sessionActive || !isInsideScreen(x, y)) return false
+        moveCursor(x, y)
+        return sessionActive && cursorView != null
+    }
+
     private fun moveCursor(x: Float, y: Float) {
         val view = cursorView ?: return
         val params = cursorParams ?: return
