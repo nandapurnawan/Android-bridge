@@ -10,11 +10,14 @@ Jovi Agent, Android Bridge and Termux are layers of one system.
 - [x] Initial read-only Termux CLI for status, device info, battery and storage.
 - [x] Unified system architecture and security boundaries documented.
 - [x] Android-native read-only provider for device, battery and storage summaries.
+- [x] Demo screen wired to the three read-only diagnostics through BridgeCoordinator.
 
 ## Milestone 2 — Provider integration
 - [x] Add typed actions for battery, device and storage summaries.
 - [x] Register Android provider module in the app build.
-- [ ] Add provider unit/instrumentation tests and verify on the target phone.
+- [x] Add security-policy unit tests and configure GitHub Actions build/test workflow.
+- [ ] Confirm CI passes on the latest commit.
+- [ ] Add provider instrumentation tests and verify on the target phone.
 - [ ] Verify Termux:API commands on the target Termux installation.
 
 ## Milestone 3 — Shizuku
@@ -24,7 +27,7 @@ Jovi Agent, Android Bridge and Termux are layers of one system.
 - [ ] Instrumentation tests on a real Android 14+ device.
 
 ## Milestone 4 — Agent interaction and control
-- [ ] Add consent UI and persistent audit records.
+- [ ] Add real consent UI and persistent audit records.
 - [ ] Add Accessibility service for narrowly scoped, user-approved UI actions.
 - [ ] Expose visible enable/disable state and stop control.
 - [ ] Never bypass lock screens, Android permission dialogs or app security controls.
