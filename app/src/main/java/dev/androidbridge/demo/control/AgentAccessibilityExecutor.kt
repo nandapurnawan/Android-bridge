@@ -22,6 +22,15 @@ class AgentAccessibilityExecutor : BridgeExecutor {
         }
 
         return when (request.action) {
+            BridgeAction.CONTROL_MOVE -> {
+                val point = request.payload as? BridgePayload.Point
+                    ?: return BridgeResult.Rejected("Pointer coordinates are missing")
+                if (service.movePointer(point.x, point.y)) {
+                    BridgeResult.Success("Visible pointer moved")
+                } else {
+                    BridgeResult.Rejected("Pointer coordinates are outside the active screen")
+                }
+            }
             BridgeAction.CONTROL_TAP -> {
                 val point = request.payload as? BridgePayload.Point
                     ?: return BridgeResult.Rejected("Tap coordinates are missing")
