@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Jovi Agent</string>
+    <string name="jovi_accessibility_description">Jovi Agent dapat menjalankan tindakan layar yang dipilih pengguna setelah izin Aksesibilitas diaktifkan. Tindakan dibatasi pada elemen aplikasi yang terlihat.</string>
+</resources>

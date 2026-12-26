@@ -1,50 +1,62 @@
-# Android Bridge V3
+# Jovi Agent — Android Bridge
 
-A standalone, modular Android bridge foundation for apps and agents that need explicitly authorized access to Android capabilities.
+**Jovi Agent + Android Bridge + Termux are one integrated Android agent system.** This repository is the single codebase for the assistant's Android capability layer.
 
-> **Status: experimental foundation.** This is not yet a finished Android app or a verified Shizuku integration. Build and device validation remain outstanding.
+> **Status: experimental.** The Kotlin bridge foundation, Android read-only provider, demo diagnostics screen and local read-only Termux CLI exist. Shizuku SDK binding, real consent UI, transports and real-device validation remain in progress.
 
-## Goals
-- Android 14+ baseline (API 34+).
-- Reusable core independent of Jovi Assistant.
-- Shizuku and Termux/rish as optional, separately permissioned providers.
-- MCP and HTTP as independent future transports.
-- Explicit user approval, deny-by-default policy, and audit events.
-- No artificial usage quota; Android and provider permissions still apply.
+## Architecture
 
-## Modules
+- **Jovi Agent:** interprets user intent and plans tasks.
+- **Android Bridge Core:** validates typed capability requests, applies policy, obtains consent and records audit events.
+- **Providers:** Android platform APIs, Termux:API and Shizuku/rish, each with a separate permission boundary.
+- **Transports:** local calls first; authenticated loopback HTTP and MCP are later adapters.
+
+See [the unified system design](docs/JOVI_AGENT_SYSTEM.md).
+
+## Modules and tools
+
 - `:bridge-core`: typed actions, policy, consent and audit contracts.
-- `:bridge-shizuku`: provider boundary (SDK binding is a later milestone).
-- `:app`: minimal demo host.
+- `:bridge-android`: read-only device, battery and storage summaries using Android framework APIs.
+- `:bridge-shizuku`: Shizuku provider boundary; official SDK lifecycle is not wired yet.
+- `:app`: Jovi Agent demo with buttons for device, battery and storage diagnostics.
+- `:termux/jovi-agent.sh`: read-only allow-listed device, battery, storage and status commands.
+- `:termux/doctor.sh`: environment and rish diagnostics.
 
-Termux/rish, MCP, HTTP, persistent audit storage and consent UI are planned, not yet implemented.
+## Run local Termux diagnostics
 
-## Security
-1. Typed actions only; arbitrary shell text is never a bridge action.
-2. Unknown actions are denied.
-3. Sensitive actions require explicit user confirmation.
+From the repository root in Termux:
+
+```bash
+bash termux/jovi-agent.sh status
+bash termux/jovi-agent.sh device
+bash termux/jovi-agent.sh battery
+bash termux/jovi-agent.sh storage
+bash termux/doctor.sh
+```
+
+Battery status in the CLI requires the Termux:API Android app and the `termux-api` package. The Android provider uses Android framework APIs directly. These scripts do not install packages or change device settings.
+
+## Security principles
+
+1. Typed, allow-listed actions only; never expose arbitrary shell execution to the AI.
+2. Unknown actions are denied by default.
+3. Sensitive actions require explicit user approval.
 4. Provider availability is not authorization.
-5. Audit events must not contain secrets or private command payloads.
-6. Missing permission or provider failure must fail closed.
+5. Audit records must not contain secrets or private command output.
+6. UI control must use a user-enabled Accessibility service and must not bypass Android security prompts or lock screens.
+7. Future local servers must bind to loopback, authenticate requests and prevent replay.
 
 ## Build
+
 Requirements: JDK 17, Android SDK Platform 35, Gradle 8.9.
+
 ```bash
 gradle assembleDebug
 gradle test
 ```
 
-## Roadmap
-- [x] Standalone repository and module boundaries.
-- [x] Typed action policy, consent and audit contracts.
-- [x] Shizuku provider abstraction.
-- [ ] Official Shizuku SDK binding and permission lifecycle.
-- [ ] Termux/rish provider.
-- [ ] MCP and authenticated local HTTP transports.
-- [ ] Consent UI, persistent audit log, CI and device tests.
-- [ ] Security review and versioned release.
-
-Android API 34+ is the target, not a guarantee of identical OEM behavior. No component silently elevates privileges or bypasses Android permission prompts.
+GitHub Actions is configured to run unit tests and assemble the debug APK. The current run is pending; successful CI and real-device validation have not yet been confirmed.
 
 ## License
+
 Apache-2.0.
