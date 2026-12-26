@@ -28,6 +28,8 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var coordinator: BridgeCoordinator
+    private var pointerX = 0f
+    private var pointerY = 0f
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,6 +80,11 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val service = AgentAccessibilityService.current
                 val started = service?.startControlSession() == true
+                if (started) {
+                    pointerX = resources.displayMetrics.widthPixels / 2f
+                    pointerY = resources.displayMetrics.heightPixels / 2f
+                    service?.movePointer(pointerX, pointerY)
+                }
                 status.text = if (started) {
                     "SESI AKTIF — kursor terlihat. Hentikan sesi setelah selesai."
                 } else {
@@ -121,32 +128,30 @@ class MainActivity : Activity() {
         }
 
         val movePointerButton = Button(this).apply {
-            text = "Pindahkan penunjuk ke tengah (minta izin)"
+            text = "Pusatkan penunjuk"
             setOnClickListener {
-                if (AgentAccessibilityService.current?.isControlSessionActive != true) {
-                    status.text = "Mulai sesi kontrol terlebih dahulu."
-                    return@setOnClickListener
-                }
                 val metrics = resources.displayMetrics
-                val request = BridgeRequest(
-                    requestId = "pointer-${System.currentTimeMillis()}",
-                    action = BridgeAction.CONTROL_MOVE,
-                    requester = "Pengguna di aplikasi",
-                    payload = BridgePayload.Point(
-                        x = metrics.widthPixels / 2f,
-                        y = metrics.heightPixels / 2f
-                    )
-                )
-                activityScope.launch {
-                    status.text = "Meminta persetujuan untuk memindahkan penunjuk…"
-                    status.text = when (val result = coordinator.submit(request)) {
-                        is BridgeResult.Success -> result.summary
-                        is BridgeResult.Rejected -> "Ditolak: ${result.reason}"
-                        is BridgeResult.Failure -> result.safeMessage
-                    }
-                }
+                submitPointerMove(metrics.widthPixels / 2f, metrics.heightPixels / 2f)
             }
         }
+        val pointerPad = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        fun directionButton(label: String, dx: Float, dy: Float): Button =
+            Button(this).apply {
+                text = label
+                setOnClickListener {
+                    val metrics = resources.displayMetrics
+                    submitPointerMove(
+                        (pointerX + dx).coerceIn(0f, (metrics.widthPixels - 1).toFloat()),
+                        (pointerY + dy).coerceIn(0f, (metrics.heightPixels - 1).toFloat())
+                    )
+                }
+            }
+        pointerPad.addView(directionButton("←", -64f, 0f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        pointerPad.addView(directionButton("↑", 0f, -64f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        pointerPad.addView(directionButton("↓", 0f, 64f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        pointerPad.addView(directionButton("→", 64f, 0f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
         layout.addView(title)
         layout.addView(status)
@@ -154,6 +159,7 @@ class MainActivity : Activity() {
         layout.addView(startButton, matchWidth())
         layout.addView(stopButton, matchWidth())
         layout.addView(movePointerButton, matchWidth())
+        layout.addView(pointerPad, matchWidth())
         layout.addView(testTapButton, matchWidth())
         setContentView(layout)
     }
@@ -169,6 +175,28 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         activityScope.cancel()
         super.onDestroy()
+    }
+
+    private fun submitPointerMove(x: Float, y: Float) {
+        if (AgentAccessibilityService.current?.isControlSessionActive != true) {
+            status.text = "Mulai sesi kontrol terlebih dahulu."
+            return
+        }
+        pointerX = x
+        pointerY = y
+        val request = BridgeRequest(
+            requestId = "pointer-${System.currentTimeMillis()}",
+            action = BridgeAction.CONTROL_MOVE,
+            requester = "Pengguna di aplikasi",
+            payload = BridgePayload.Point(x, y)
+        )
+        activityScope.launch {
+            status.text = when (val result = coordinator.submit(request)) {
+                is BridgeResult.Success -> "Penunjuk dipindahkan."
+                is BridgeResult.Rejected -> "Ditolak: ${result.reason}"
+                is BridgeResult.Failure -> result.safeMessage
+            }
+        }
     }
 
     private fun matchWidth(): LinearLayout.LayoutParams =
