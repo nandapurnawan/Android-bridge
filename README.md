@@ -1,25 +1,28 @@
-# Android Bridge V3
+# Jovi Agent — Android Bridge
 
-A standalone, modular Android bridge foundation for apps and agents that need explicitly authorized access to Android capabilities.
+A local-first personal assistant foundation for Android 14+ that is being developed on top of a security-first Android capability bridge.
 
-> **Status: experimental foundation.** This is not yet a finished Android app or a verified Shizuku integration. Build and device validation remain outstanding.
+> **Status: experimental foundation.** The first native Jovi UI is now present on `feature/jovi-first-ui`. AI connectivity, camera access, notifications, Shizuku execution, Termux/rish integration, HTTP/MCP transports, and device validation are not yet implemented.
 
-## Goals
-- Android 14+ baseline (API 34+).
-- Reusable core independent of Jovi Assistant.
-- Shizuku and Termux/rish as optional, separately permissioned providers.
-- MCP and HTTP as independent future transports.
-- Explicit user approval, deny-by-default policy, and audit events.
-- No artificial usage quota; Android and provider permissions still apply.
+## Current app experience
 
-## Modules
+The Android demo app now opens as **Jovi Agent** and includes five tabs:
+- **Beranda:** greeting, assistant entry point, local task list, water tracker, and device-feature placeholders.
+- **Asisten:** local conversation demo; messages are stored in app-private preferences. It does not call an AI service yet.
+- **Vision:** clearly marked placeholders for camera and browser-page reading; no camera permission is requested.
+- **Security:** local-first privacy status and a basic activity summary.
+- **Setelan:** dark theme status, local storage information, AI connection status, and local chat-history deletion.
+
+The task list, water total, and demo chat history are stored locally with Android app preferences. Clearing app data removes them.
+
+## Architecture
+
+- `:app`: native Android host and Jovi user interface.
 - `:bridge-core`: typed actions, policy, consent and audit contracts.
-- `:bridge-shizuku`: provider boundary (SDK binding is a later milestone).
-- `:app`: minimal demo host.
+- `:bridge-shizuku`: provider boundary; official SDK binding is a later milestone.
 
-Termux/rish, MCP, HTTP, persistent audit storage and consent UI are planned, not yet implemented.
+## Security principles
 
-## Security
 1. Typed actions only; arbitrary shell text is never a bridge action.
 2. Unknown actions are denied.
 3. Sensitive actions require explicit user confirmation.
@@ -28,23 +31,28 @@ Termux/rish, MCP, HTTP, persistent audit storage and consent UI are planned, not
 6. Missing permission or provider failure must fail closed.
 
 ## Build
-Requirements: JDK 17, Android SDK Platform 35, Gradle 8.9.
+
+Requirements: JDK 17, Android SDK Platform 35, and Gradle 8.9.
+
 ```bash
 gradle assembleDebug
 gradle test
 ```
 
+The build has not yet been run or verified on a device. Android API 34+ is the target, not a guarantee of identical OEM behavior.
+
 ## Roadmap
+
 - [x] Standalone repository and module boundaries.
 - [x] Typed action policy, consent and audit contracts.
-- [x] Shizuku provider abstraction.
+- [x] Initial Jovi native UI and local demo storage.
+- [ ] Automated build/test workflow and first verified APK.
 - [ ] Official Shizuku SDK binding and permission lifecycle.
-- [ ] Termux/rish provider.
-- [ ] MCP and authenticated local HTTP transports.
-- [ ] Consent UI, persistent audit log, CI and device tests.
+- [ ] Termux/rish provider with allow-listed typed operations.
+- [ ] MCP and authenticated loopback HTTP transports.
+- [ ] Persistent audit log, consent UI and capability dashboard.
 - [ ] Security review and versioned release.
 
-Android API 34+ is the target, not a guarantee of identical OEM behavior. No component silently elevates privileges or bypasses Android permission prompts.
-
 ## License
+
 Apache-2.0.
