@@ -21,6 +21,7 @@ import java.util.Locale
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("jovi_local", MODE_PRIVATE) }
     private lateinit var page: LinearLayout
+    private lateinit var shell: LinearLayout
     private var activeTab = "Beranda"
 
     private val bg = Color.rgb(10, 10, 10)
@@ -45,7 +46,7 @@ class MainActivity : Activity() {
     }
 
     private fun buildShell() {
-        val root = LinearLayout(this).apply {
+        shell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
         }
@@ -66,10 +67,10 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(8), dp(16), dp(20))
         }
         scroll.addView(page)
-        root.addView(header)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(buildNavigation())
-        setContentView(root)
+        shell.addView(header)
+        shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        shell.addView(buildNavigation())
+        setContentView(shell)
     }
 
     private fun buildNavigation(): View {
@@ -109,10 +110,9 @@ class MainActivity : Activity() {
             "Security" -> showSecurity()
             else -> showSettings()
         }
-        val root = findViewById<LinearLayout>(android.R.id.content).getChildAt(0) as? LinearLayout
-        if (root != null && root.childCount >= 3) {
-            root.removeViewAt(2)
-            root.addView(buildNavigation())
+        if (shell.childCount >= 3) {
+            shell.removeViewAt(2)
+            shell.addView(buildNavigation())
         }
     }
 
